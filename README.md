@@ -2,15 +2,6 @@
 
 Um setor, uma válvula normalmente fechada e uma boia. O projeto pressupõe que a água já chega com pressão suficiente. Não comanda bomba. Os horários de exemplo não são uma recomendação de rega para o milho.
 
-## Primeiro uso no Visual Studio Code
-
-1. Extraia o ZIP. Instale a extensão **PlatformIO IDE** e abra a pasta que contém platformio.ini. A primeira instalação das ferramentas e bibliotecas requer internet no computador.
-2. Confira se a placa é um ESP32 Dev Module clássico. Conecte por USB com cabo de dados. Deixe o circuito da válvula desconectado durante o teste.
-3. Use **PlatformIO → Project Tasks → esp32dev → General → Build**, depois **Upload** e **Monitor** (115200). O projeto inicia em simulação. O relé deve ficar inativo quando a polaridade estiver correta.
-4. No monitor, cole a data e a hora locais atuais no formato `2026-12-22 15:04:00` e pressione Enter. Confira o horário. Use uma bateria compatível com o módulo DS3231. Se o relógio não foi encontrado ao iniciar, confira a montagem e reinicie.
-5. Para testar, envie a data atual com hora 05:59:55. Com a boia indicando água, confira ABRIR às 06:00. Abra o contato da boia e confira FECHAR. Repita com 06:29:55 para verificar o fim do ciclo. **Restaure a hora real antes de ativar a saída.**
-6. Em include/config.h, edite a agenda (hora, minuto, duração em minutos de 1 a 60). Evite sobreposição. O segundo ciclo de exemplo vai das 17:00 às 17:30. Ajuste a polaridade do módulo. Altere HABILITAR_SAIDA para true, salve e repita Upload. Confira primeiro o relé sem a carga, inclusive ao ligar e reiniciar.
-
 ## Sinais de controle
 
 | GPIO | Função |
