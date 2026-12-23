@@ -53,17 +53,33 @@ void setup() {
 void loop() {
     ajustarHora();
     int minuto = -1;
+    int32_t diaCiclo = -1;
+    int percentual = USAR_ESTAGIOS ? 0 : 100;
     if (conectado && relogioOk()) {
         DateTime t = rtc.now();
-        if (t.isValid() && relogioOk()) minuto = t.hour()*60 + t.minute();
+        if (t.isValid() && relogioOk()) {
+            minuto = t.hour()*60 + t.minute();
+            if (USAR_ESTAGIOS) {
+                diaCiclo = diasDoCiclo(INICIO_CICLO, Data{int(t.year()), int(t.month()), int(t.day())});
+                percentual = percentualDoDia(diaCiclo);
+            }
+        }
     }
     bool agua = !USAR_BOIA || digitalRead(BOIA)==LOW;
-    bool pedido = controle.atualizar(minuto,agua,millis());
+    bool pedido = controle.atualizar(minuto,agua,millis(),percentual);
     comandar(pedido);
     Serial.print(HABILITAR_SAIDA ? "COMANDO " : "SIMULACAO ");
     if (minuto < 0) Serial.print("RTC invalido ");
-    else Serial.printf("%02d:%02d ",minuto/60,minuto%60);
+    else {
+        Serial.printf("%02d:%02d ",minuto/60,minuto%60);
+        if (USAR_ESTAGIOS) {
+            if (diaCiclo < 0) Serial.print("antes/data invalida ");
+            else Serial.printf("dia %ld (%d%%) ", (long)diaCiclo, percentual);
+        }
+    }
     Serial.println(controle.travado ? "FECHAR - limite de tempo" :
-        !agua ? "FECHAR - verificar nivel" : pedido ? "ABRIR" : "FECHAR");
+        !agua ? "FECHAR - verificar nivel" :
+        (USAR_ESTAGIOS && minuto >= 0 && percentual == 0) ? "FECHAR - pausa/fora do ciclo" :
+        pedido ? "ABRIR" : "FECHAR");
     delay(500);
 }
